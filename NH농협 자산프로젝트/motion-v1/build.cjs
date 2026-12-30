@@ -1,0 +1,5 @@
+const fs=require('node:fs'),path=require('node:path');
+const src=process.argv[2];if(!src)throw Error('node build.cjs <local-assets-directory>');
+const assets={};for(const k of ['dash','branch','step1','step2','step3','approval','asset','table'])assets[k]='data:image/png;base64,'+fs.readFileSync(path.join(src,k+'.png')).toString('base64');
+const guide=fs.readFileSync(path.join(src,'NH-UI-Guide-Final.html'),'utf8').replaceAll('location.hash','window.previewHash').replace('<script>',`<script>window.previewHash='#intro';document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;e.preventDefault();window.previewHash=a.getAttribute('href');window.dispatchEvent(new Event('hashchange'));});document.addEventListener('keydown',e=>{if(e.key==='Escape')parent.postMessage('close-guide','*')});`);
+const html=fs.readFileSync(path.join(__dirname,'base.html'),'utf8').replace('/*ASSETS*/{}',JSON.stringify(assets)).replace('/*GUIDE*/',Buffer.from(guide).toString('base64'));fs.writeFileSync(process.argv[3]||'NH-Portfolio.html',html);
